@@ -130,7 +130,11 @@ const checkNewerRelease = async () => {
     const latestVersion = latestRelease.tag_name;
     const latestVersionURL = latestRelease.html_url;
 
-    const isLatest = currentVersion >= latestVersion.replace("v", "");
+    // numeric: "1.0.100" must sort after "1.0.62"
+    const isLatest =
+      currentVersion.localeCompare(latestVersion.replace("v", ""), undefined, {
+        numeric: true,
+      }) >= 0;
 
     releaseInfo = {
       isLatest,
