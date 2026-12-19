@@ -119,7 +119,10 @@ const getChromePath = () => {
 };
 
 const getReportFilename = (url: string, date: Date) => {
-  const site = url.replace("https://", "").replace("/", "");
+  const site = url
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/+$/, "")
+    .replace(/[\\/:*?"<>|]+/g, "_");
 
   const pad = (value: number) => value.toString().padStart(2, "0");
   const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]

@@ -489,9 +489,8 @@ ipcMain.on("download-report", async (event, data) => {
     return;
   }
 
-  const saveFilename = getReportFilename(item.url, new Date(item.date));
   const { filePath: savePath } = await dialog.showSaveDialog({
-    defaultPath: path.basename(saveFilename),
+    defaultPath: getReportFilename(item.url, new Date(item.date)),
   });
 
   if (savePath) {
