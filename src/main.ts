@@ -18,6 +18,7 @@ import {
   cleanConsoleOutput,
   AuditI,
   getChromePath,
+  getReportFilename,
   checkNewerRelease,
 } from "./utils.js";
 import { municipalityAudits, schoolAudits } from "./storage/auditMapping.js";
@@ -488,9 +489,8 @@ ipcMain.on("download-report", async (event, data) => {
     return;
   }
 
-  const saveFilename = `/report_${item.url.toString().replace("https://", "").replace("/", "")}_${new Date(item.date).toISOString().split(".")[0].replace("T", "_").replace(/[-:]/g, ".")}.html`;
   const { filePath: savePath } = await dialog.showSaveDialog({
-    defaultPath: path.basename(saveFilename),
+    defaultPath: getReportFilename(item.url, new Date(item.date)),
   });
 
   if (savePath) {
