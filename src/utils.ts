@@ -118,6 +118,20 @@ const getChromePath = () => {
   return chromeFilePath;
 };
 
+const getReportFilename = (url: string, date: Date) => {
+  const site = url.replace("https://", "").replace("/", "");
+
+  const pad = (value: number) => value.toString().padStart(2, "0");
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(pad)
+    .join(".");
+  const time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map(pad)
+    .join(".");
+
+  return `report_${site}_${day}_${time}.html`;
+};
+
 const checkNewerRelease = async () => {
   if (releaseInfo) return releaseInfo;
 
@@ -153,5 +167,6 @@ export {
   getDataFromJSONReport,
   cleanConsoleOutput,
   getChromePath,
+  getReportFilename,
   checkNewerRelease,
 };
