@@ -50,7 +50,7 @@ const getDataFromJSONReport = (reportPath: string) => {
       }
     } else if (
       jsonData.audits[key].info &&
-      !!jsonData.audits[key].specificScore
+      jsonData.audits[key].specificScore !== undefined
     ) {
       if (jsonData.audits[key].specificScore === 0) {
         failedAudits.push({ text: key, status: "fail" });
