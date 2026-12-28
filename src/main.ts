@@ -378,8 +378,6 @@ ipcMain.on("start-node-program", async (event, data) => {
         logStream.write(logString);
         event.sender.send("log-update", `Process finished with code ${code}`);
       }
-
-      logStream.close();
     }
 
     await updateItem(
@@ -410,48 +408,56 @@ ipcMain.on("start-node-program", async (event, data) => {
         logStream.close();
       }, 5000);
 
-      //get data from jsonReport
-      const {
-        generalResult,
-        failedAudits,
-        successCount,
-        failedCount,
-        errorCount,
-      } = getDataFromJSONReport(`${reportFolder}/report.json`);
+      try {
+        //get data from jsonReport
+        const {
+          generalResult,
+          failedAudits,
+          successCount,
+          failedCount,
+          errorCount,
+        } = getDataFromJSONReport(`${reportFolder}/report.json`);
 
-      const referenceArray =
-        type === "municipality" ? municipalityAudits : schoolAudits;
-      const mappedAudit: (AuditI | undefined)[] = referenceArray.map((item) => {
-        if (
-          failedAudits.find(
-            (el) => el.text === item.innerId || el.text === item.id,
-          )
-        ) {
-          return failedAudits.find(
-            (el) => el.text === item.innerId || el.text === item.id,
-          );
-        } else {
-          return {
-            text: item.id,
-            status: "undone",
-          };
-        }
-      });
+        const referenceArray =
+          type === "municipality" ? municipalityAudits : schoolAudits;
+        const mappedAudit: (AuditI | undefined)[] = referenceArray.map(
+          (item) => {
+            if (
+              failedAudits.find(
+                (el) => el.text === item.innerId || el.text === item.id,
+              )
+            ) {
+              return failedAudits.find(
+                (el) => el.text === item.innerId || el.text === item.id,
+              );
+            } else {
+              return {
+                text: item.id,
+                status: "undone",
+              };
+            }
+          },
+        );
 
-      await updateItem(
-        itemId,
-        type === "municipality" ? "Comune" : "Scuola",
-        executionTime,
-        generalResult,
-        JSON.stringify(mappedAudit),
-        successCount,
-        failedCount,
-        errorCount,
-        accuracy,
-        timeout,
-        concurrentPages,
-        scope,
-      );
+        await updateItem(
+          itemId,
+          type === "municipality" ? "Comune" : "Scuola",
+          executionTime,
+          generalResult,
+          JSON.stringify(mappedAudit),
+          successCount,
+          failedCount,
+          errorCount,
+          accuracy,
+          timeout,
+          concurrentPages,
+          scope,
+        );
+      } catch (error) {
+        // the process ended without a usable report: the item keeps the
+        // interrupted status set on "exit" and the page must still move on
+        console.error("Error reading the scan report:", error);
+      }
     }
 
     killedManually = false;
